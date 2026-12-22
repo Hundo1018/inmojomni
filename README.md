@@ -514,6 +514,7 @@ probe is present.
 |---|---|
 | host-unit | IR retarget against synthetic modern-LLVM syntax (must pass through unchanged), then `opt -verify` and `llc` with the pinned host LLVM; volatile-op count preservation; boot2 CRC self-check; PIO assembler encodings incl. side-set, forward-label fixups and comptime==runtime equivalence |
 | compile-fail | `Pin[30]()` must be rejected at compile time |
+| compile-all | Every host tool and every firmware entry point compiles, including those that need a probe to run; no firmware IR declares the hosted runtime (`write`, `dup`, `fdopen`, `KGEN_*`) |
 | build+static | Three firmware builds; ELF verification (boot2 CRC32, vector table, memory bounds); DWARF line tables present |
 | hw-mailbox | 27 on-target Mojo tests: arithmetic, division, u64, soft-float, SIMD, comptime unrolling, GPIO loopback/pulls/events/interrupts, timer, PIO incl. side-set + forward labels + comptime assembly, NVIC dispatch, RTT, PWM, ADC temperature, UART loopback, PLL_SYS 125 MHz (frequency counter), dual-core launch, contended spinlocks, inter-core FIFO |
 | hw-rtt | RTT control block and message read back over SWD, exactly as an RTT host tool would |
