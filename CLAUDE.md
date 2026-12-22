@@ -111,6 +111,17 @@ ONLY for `test`/`test-host` (they print `=== summary ===`); for builds use
   - Bounds checks on by default: a failing check formats through a 2 KB
     stack buffer + `__aeabi_memcpy` (undefined on RP2040). Hence
     `-D ASSERT=none` for firmware.
+- Mojo 1.3.0 (verified 2026-12-23, host tier only; the sources build on both
+  1.1.0 and 1.3.0):
+  - `find`/`rfind` return `Optional[Int]`. `s.find(x) != -1` still compiles
+    and is always True → `find_index` (tools/strfind.mojo) or `x in s`.
+  - `Pointer(unsafe_from_address=<runtime addr>)` aborts on address 0 even
+    with `-D ASSERT=none`, which links write/dup/fdopen/memcpy → `ptr_at`
+    in src/pico/mmio.mojo. The compile-all stage rejects firmware that
+    declares those symbols.
+  - `FileHandle.close()` consumes the handle (`f^.close()`), which 1.1.0
+    rejects → `with open(...) as f:` works on both.
+  - `s = String("x") + s` is an aliasing error → go through a temp.
 - RP2040 codegen: functions must be `nounwind` (build.mojo passes
   `opt -force-attribute=nounwind`), or llc emits EHABI entries referencing
   `__aeabi_unwind_cpp_pr0` and libgcc's unwinder (needs memcpy) gets linked.

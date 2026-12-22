@@ -100,7 +100,8 @@ struct Result(Copyable, Movable):
 def _rj(s: String, w: Int) -> String:
     var out = s
     while out.byte_length() < w:
-        out = String(" ") + out
+        var padded = String(" ") + out
+        out = padded^
     return out
 
 
@@ -354,7 +355,6 @@ def main() raises:
     print("gates passed: clk_sys 125 MHz +-1%, PIO program identical,"
           + " ISR placement, N interrupts per run, run spread < 2%,"
           + " host-recomputed statistics")
-    var f = open("build/irq_latency_results.csv", "w")
-    f.write(csv)
-    f.close()
+    with open("build/irq_latency_results.csv", "w") as f:
+        f.write(csv)
     print("wrote build/irq_latency_results.csv")

@@ -16,6 +16,8 @@ rules. Pure string processing, no regular expressions.
 Shared constants for the whole pipeline live here too.
 """
 
+from strfind import find_index
+
 comptime TRIPLE_IR = "riscv32-unknown-none-elf"
 comptime TRIPLE_MCU = "thumbv6m-unknown-none-eabi"
 comptime CPU = "cortex-m0plus"
@@ -34,7 +36,7 @@ def _set_quoted_attr(line: String, key: String, value: String) -> String:
     var out = String()
     var rest = line
     while True:
-        var idx = rest.find(quoted)
+        var idx = find_index(rest, quoted)
         if idx == -1:
             return out + rest
         var after = idx + quoted.byte_length()
@@ -43,7 +45,7 @@ def _set_quoted_attr(line: String, key: String, value: String) -> String:
         if after + 1 < len(b) and b[after] == UInt8(ord("=")) and b[
             after + 1
         ] == UInt8(ord('"')):
-            var close = rest.find('"', after + 2)
+            var close = find_index(rest, '"', after + 2)
             if close == -1:
                 return out + rest
             end = close + 1

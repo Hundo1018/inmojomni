@@ -33,6 +33,7 @@ comptime MOJO_FIRMWARE_FLAGS = " -D ASSERT=none"
 # a conda sysroot that breaks `mojo build` of host executables).
 comptime CLANG = "clang-23"
 from boot2 import build_boot2
+from strfind import find_index
 
 
 def sh(cmd: String) raises -> String:
@@ -45,7 +46,7 @@ def sh(cmd: String) raises -> String:
     var idx = -1
     var searched = 0
     while True:
-        var next = out.find("__RC", searched)
+        var next = find_index(out, "__RC", searched)
         if next == -1:
             break
         idx = next
@@ -104,9 +105,8 @@ def emit_ir(main_mojo: String, out_ll: String, debug: Bool) raises:
 
 def retarget_file(src_ll: String, dst_ll: String) raises:
     var src = open(src_ll, "r").read()
-    var f = open(dst_ll, "w")
-    f.write(retarget_text(src))
-    f.close()
+    with open(dst_ll, "w") as f:
+        f.write(retarget_text(src))
     print(
         "  retargeted "
         + src_ll

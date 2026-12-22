@@ -19,6 +19,7 @@ from retarget import (
     TRIPLE_MCU,
     retarget_text,
 )
+from strfind import find_index
 
 # Constructs Mojo's LLVM emits that LLVM 18 rejected (each needed a
 # downgrade rule before the host LLVM was pinned to a matching release).
@@ -88,14 +89,14 @@ def _assert(cond: Bool, msg: String) raises:
 
 
 def _contains(hay: String, needle: String) -> Bool:
-    return hay.find(needle) != -1
+    return needle in hay
 
 
 def _count(hay: String, needle: String) -> Int:
     var n = 0
     var searched = 0
     while True:
-        var idx = hay.find(needle, searched)
+        var idx = find_index(hay, needle, searched)
         if idx == -1:
             return n
         n += 1
@@ -108,9 +109,8 @@ def _tool_ok(cmd: String) raises -> Bool:
 
 
 def _write(path: String, text: String) raises:
-    var f = open(path, "w")
-    f.write(text)
-    f.close()
+    with open(path, "w") as f:
+        f.write(text)
 
 
 def _llc_null(path: String) -> String:
@@ -212,12 +212,8 @@ def test_boot2_from_source() raises:
     # be byte-identical to the golden reference blob — provenance and
     # checksum in one regression test.
     _ = build_boot2()
-    var gen_f = open("build/boot2.bin", "r")
-    var gen = gen_f.read_bytes()
-    gen_f.close()
-    var gold_f = open("runtime/boot2.bin", "r")
-    var gold = gold_f.read_bytes()
-    gold_f.close()
+    var gen = open("build/boot2.bin", "r").read_bytes()
+    var gold = open("runtime/boot2.bin", "r").read_bytes()
     _assert(len(gen) == 256, "generated boot2 must be 256 bytes")
     _assert(len(gold) == 256, "golden boot2 must be 256 bytes")
     for i in range(256):
@@ -239,8 +235,23 @@ def test_boot2_from_source() raises:
     _ok("boot2 built from pico-sdk source == golden blob, CRC valid")
 
 
+def test_absent_text_not_found() raises:
+    # On Mojo 1.3.0 `s.find(x) != -1` compiles but is always True, which
+    # would turn every _contains() assertion in this file into a no-op.
+    var s = String("abc__RC0__RC1")
+    _assert(find_index(s, "__RC") == 3, "find_index: first match")
+    _assert(find_index(s, "__RC", 4) == 8, "find_index: start offset")
+    _assert(find_index(s, "zzz") == -1, "find_index: absent must be -1")
+    _assert(_contains(s, "__RC0"), "_contains: present")
+    _assert(not _contains(s, "zzz"), "_contains: absent must be False")
+    _assert(_count(s, "__RC") == 2, "_count: two matches")
+    _assert(_count(s, "zzz") == 0, "_count: absent must be 0")
+    _ok("absent text is reported as absent")
+
+
 def main() raises:
     _ = run("mkdir -p build")
+    test_absent_text_not_found()
     test_host_llvm_pinned()
     test_retarget_rules()
     test_debug_records()

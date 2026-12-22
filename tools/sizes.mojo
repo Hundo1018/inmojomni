@@ -74,7 +74,6 @@ def main() raises:
     csv += String("blink_c_gcc,") + String(s_gcc) + "\n"
     csv += String("blink_c_clang,") + String(s_clang) + "\n"
     csv += String("blink_rust,") + String(s_rust) + "\n"
-    var f = open("build/blink_sizes.csv", "w")
-    f.write(csv)
-    f.close()
+    with open("build/blink_sizes.csv", "w") as f:
+        f.write(csv)
     print("wrote build/blink_sizes.csv")
