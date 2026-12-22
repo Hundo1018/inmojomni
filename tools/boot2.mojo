@@ -12,6 +12,7 @@ golden reference runtime/boot2.bin.
 from std.subprocess import run
 
 from check_elf import crc32_mpeg2
+from strfind import find_index
 
 
 def _sh(cmd: String) raises:
@@ -19,7 +20,7 @@ def _sh(cmd: String) raises:
     var idx = -1
     var searched = 0
     while True:
-        var next = out.find("__RC", searched)
+        var next = find_index(out, "__RC", searched)
         if next == -1:
             break
         idx = next
@@ -49,9 +50,7 @@ def build_boot2() raises -> String:
         "arm-none-eabi-objcopy -O binary build/boot2.elf build/boot2_raw.bin"
     )
 
-    var f = open("build/boot2_raw.bin", "r")
-    var raw = f.read_bytes()
-    f.close()
+    var raw = open("build/boot2_raw.bin", "r").read_bytes()
     if len(raw) > 252:
         raise Error(
             "boot2 code is " + String(len(raw))
@@ -68,7 +67,6 @@ def build_boot2() raises -> String:
     blob.append(UInt8((crc >> 16) & 0xFF))
     blob.append(UInt8((crc >> 24) & 0xFF))
 
-    var out = open("build/boot2.bin", "w")
-    out.write_bytes(blob)
-    out.close()
+    with open("build/boot2.bin", "w") as out:
+        out.write_bytes(blob)
     return String("build/boot2.bin")

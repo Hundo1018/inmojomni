@@ -67,7 +67,8 @@ def _descs() -> List[String]:
 def _rj(s: String, w: Int) -> String:
     var out = s
     while out.byte_length() < w:
-        out = String(" ") + out
+        var padded = String(" ") + out
+        out = padded^
     return out
 
 
@@ -86,7 +87,8 @@ def _ratio2(num: UInt32, den: UInt32) -> String:
     var frac = Int(centi % 100)
     var fs = String(frac)
     if frac < 10:
-        fs = String("0") + fs
+        var padded = String("0") + fs
+        fs = padded^
     return String(whole) + "." + fs
 
 
@@ -341,7 +343,6 @@ def main() raises:
             + String(Int(m[0][i])) + "," + String(Int(g[0][i])) + ","
             + String(Int(cl[0][i])) + "," + String(Int(ru[0][i])) + "\n"
         )
-    var f = open("build/bench_rp2350_results.csv", "w")
-    f.write(csv)
-    f.close()
+    with open("build/bench_rp2350_results.csv", "w") as f:
+        f.write(csv)
     print("wrote build/bench_rp2350_results.csv")

@@ -204,7 +204,6 @@ def main() raises:
         subtitle = String(args[3])
     var rows = _parse_csv(in_csv)
     _ = run("mkdir -p docs/assets")
-    var f = open(out_svg, "w")
-    f.write(render(rows, subtitle, in_csv))
-    f.close()
+    with open(out_svg, "w") as f:
+        f.write(render(rows, subtitle, in_csv))
     print("wrote", out_svg, "(", len(rows), "workloads )")

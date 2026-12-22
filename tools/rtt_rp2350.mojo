@@ -108,9 +108,8 @@ def main() raises:
         'puts "WROFF2 [read_memory [expr {$b + 0x24}] 32 1]"\n'
         "shutdown\n"
     )
-    var f = open("/tmp/rtt_gate.tcl", "w")
-    f.write(tcl)
-    f.close()
+    with open("/tmp/rtt_gate.tcl", "w") as f:
+        f.write(tcl)
     var out = buildmod.sh(
         oocd + " -f interface/cmsis-dap.cfg"
         + ' -c "adapter speed 1000" -f target/rp2350-riscv.cfg'

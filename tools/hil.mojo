@@ -8,6 +8,8 @@ product tooling (build --flash, bench) uses.
 
 from std.subprocess import run
 
+from strfind import find_index
+
 comptime CHIP = "RP2040"
 
 
@@ -18,7 +20,7 @@ def _sh(cmd: String) raises -> String:
     var idx = -1
     var searched = 0
     while True:
-        var next = out.find("__RC", searched)
+        var next = find_index(out, "__RC", searched)
         if next == -1:
             break
         idx = next
@@ -32,7 +34,7 @@ def _sh(cmd: String) raises -> String:
 def probe_present() -> Bool:
     try:
         var out = _sh("probe-rs list")
-        return out.find("debug probes were found") != -1
+        return "debug probes were found" in out
     except:
         return False
 

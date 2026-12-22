@@ -15,6 +15,8 @@ Usage: mojo run -I tools tools/check_elf.mojo build/firmware.elf
 
 from std.sys import argv
 
+from strfind import find_index
+
 comptime FLASH_ORIGIN: UInt32 = 0x1000_0000
 comptime FLASH_END: UInt32 = 0x1020_0000  # 2 MB
 comptime RAM_ORIGIN: UInt32 = 0x2000_0000
@@ -112,9 +114,7 @@ def check(elf_path: String) -> List[String]:
     var raw: List[UInt8]
     var sects: List[Sect]
     try:
-        var f = open(elf_path, "r")
-        raw = f.read_bytes()
-        f.close()
+        raw = open(elf_path, "r").read_bytes()
         sects = parse_sections(raw)
     except e:
         fails.append(String("cannot parse ELF: ") + String(e))
@@ -248,7 +248,7 @@ def main() raises:
     var slash = -1
     var searched = 0
     while True:
-        var n = base.find("/", searched)
+        var n = find_index(base, "/", searched)
         if n == -1:
             break
         slash = n
