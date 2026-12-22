@@ -16,7 +16,7 @@ is equally free in all implementations. Only MMIO, the mailbox and FIB_N
 
 import pico
 from pico import Pin, time_us
-from pico.mmio import read32, write32
+from pico.mmio import ptr_at, read32, write32
 
 comptime MB: UInt32 = 0x2003_0000
 comptime MAGIC: UInt32 = 0x42454E43  # "BENC"
@@ -33,9 +33,7 @@ comptime FIB_N: UInt32 = 0x2002_3000  # volatile: defeats constant folding
 
 @always_inline
 def _ram(addr: UInt32) -> Pointer[UInt32, MutUntrackedOrigin]:
-    return Pointer[UInt32, MutUntrackedOrigin](
-        unsafe_from_address=Int(addr)
-    )
+    return ptr_at[UInt32](addr)
 
 
 @always_inline

@@ -21,7 +21,7 @@ Mailbox layout (staged at MB, committed as one 256-byte page):
 
 from std.ffi import external_call
 
-from pico.mmio import read32, write32
+from pico.mmio import ptr_at, read32, write32
 from pico.pico2 import Pin, init
 
 comptime MB: UInt32 = 0x2003_0000
@@ -47,9 +47,7 @@ def _cyc() -> UInt32:
 
 @always_inline
 def _ram(addr: UInt32) -> Pointer[UInt32, MutUntrackedOrigin]:
-    return Pointer[UInt32, MutUntrackedOrigin](
-        unsafe_from_address=Int(addr)
-    )
+    return ptr_at[UInt32](addr)
 
 
 @always_inline

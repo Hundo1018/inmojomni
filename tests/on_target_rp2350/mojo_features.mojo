@@ -30,7 +30,7 @@ Pair map (value_a, value_b):
 from std.ffi import external_call
 from std.sys import size_of
 
-from pico.mmio import read32, write32
+from pico.mmio import ptr_at, read32, write32
 from pico.pico2 import init
 
 comptime MB: UInt32 = 0x2003_0000
@@ -49,9 +49,7 @@ def _cyc() -> UInt32:
 
 @always_inline
 def _ram(addr: UInt32) -> Pointer[UInt32, MutUntrackedOrigin]:
-    return Pointer[UInt32, MutUntrackedOrigin](
-        unsafe_from_address=Int(addr)
-    )
+    return ptr_at[UInt32](addr)
 
 
 # --- 1. traits ------------------------------------------------------------
